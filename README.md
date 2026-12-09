@@ -11,7 +11,7 @@
 | `02-基础篇-函数与约束/` | 字符串/数值/日期/流程函数；约束与外键 |
 | `03-基础篇-多表与事务/` | 内外连接、子查询、联合查询；事务操作 |
 | `04-进阶篇-索引/` | 索引概述、B-Tree/B+Tree 结构推导、MySQL 优化版 B+Tree、Hash 索引、聚簇/二级索引与回表、索引语法、索引使用规则（验证效率/最左前缀/覆盖索引与提示/范围截断/前缀索引/单列vs联合）、失效场景（LIKE/函数/隐式转换/OR/数据分布） |
-| `05-进阶篇-优化与锁/` | 性能分析（执行频次、慢查询日志、SHOW PROFILES、EXPLAIN 详解、批量插入三种方式性能对比）、SQL 优化（insert / 主键 / order by / group by / 大分页 / join / count / update 行锁实证）、锁（表级锁 ✅ / 行锁三兄弟 ✅ / 死锁 ✅，MVCC 学习中） |
+| `05-进阶篇-优化与锁/` | 性能分析（执行频次、慢查询日志、SHOW PROFILES、EXPLAIN 详解、批量插入三种方式性能对比）、SQL 优化（insert / 主键 / order by / group by / 大分页 / join / count / update 行锁实证）、锁（表级锁 ✅ / 行锁三兄弟 ✅ / 死锁 ✅ / 幻读与 snapshot_isolation 实验 ✅） |
 | `06-进阶篇-日志与管理/` | 日志、备份、管理（待学习） |
 | `07-体系结构与存储引擎/` | 体系结构、存储引擎对比与选型、事务隔离级别实验 |
 
@@ -38,24 +38,26 @@
 - [x] Hash 索引（原理 / 三大特点 / Memory 与 InnoDB 自适应哈希）
 - [x] 聚簇索引与二级索引（选取规则 / 双树结构 / 回表与覆盖索引）
 - [x] 索引语法（四大语法 / 四类索引实操 / 唯一约束验证 / 联合索引形态 / FULLTEXT 中文局限 / EXPLAIN 初体验）
-- [x] 性能分析 - 查看执行频次（Com 计数器 / 读写比例判断 / GLOBAL 与 SESSION 区别 / LIKE 通配符）
-- [x] 性能分析 - 慢查询日志（参数配置 / Arch server.cnf / 权限与会话快照踩坑 / SLEEP 抓捕实验）
-- [x] 性能分析 - SHOW PROFILES 实战（存储过程造数 50 万行 / 阶段耗时拆解 / ORDER BY 索引消除 filesort / 优化前后 EXPLAIN 对比）
-- [x] 性能分析 - EXPLAIN 详解（12 字段 / 访问类型天梯 const→ALL 实测 / key_len 计算公式 / 联合索引最左前缀量化实证 54-49-NULL / MariaDB 无 system 级差异 / Select tables optimized away）
-- [x] 性能分析 - 批量插入三种方式性能对比（5 万行逐条 24.24s / 500条事务 5.87s 快4.1倍 / LOAD DATA 50万行 2.29s 快106倍 / fsync 次数才是瓶颈 / 自增计数器超发 2.4 万号实锤 / TRUNCATE vs DELETE 自增行为）
+- [x] 性能分析
+  - 查看执行频次（Com 计数器 / 读写比例判断 / GLOBAL 与 SESSION 区别 / LIKE 通配符）
+  - 慢查询日志（参数配置 / Arch server.cnf / 权限与会话快照踩坑 / SLEEP 抓捕实验）
+  - SHOW PROFILES 实战（存储过程造数 50 万行 / 阶段耗时拆解 / ORDER BY 索引消除 filesort / 优化前后 EXPLAIN 对比）
+  - EXPLAIN 详解（12 字段 / 访问类型天梯 const→ALL 实测 / key_len 计算公式 / 联合索引最左前缀量化实证 54-49-NULL / MariaDB 无 system 级差异 / Select tables optimized away）
+  - 批量插入三种方式性能对比（5 万行逐条 24.24s / 500条事务 5.87s 快4.1倍 / LOAD DATA 50万行 2.29s 快106倍 / fsync 次数才是瓶颈 / 自增计数器超发 2.4 万号实锤 / TRUNCATE vs DELETE 自增行为）
 - [x] SQL 优化
-- [x] SQL 优化（一）— insert 优化（并入性能分析：批量插入三连对比）
-- [x] SQL 优化（二）— 主键优化（页分裂实证：30万行顺序 vs 乱序，空间 40.2B→82.4B/行膨胀 2.05 倍、单行写入慢 1.8 倍 / 生日悖论命中 63%≈1-1/e / INSERT IGNORE 救场 / 未提交事务翻车 COMMIT 补救 / 主键选型表）
-- [x] SQL 优化（三）— order by 优化（ALL+filesort 基线 vs index 排序 / LIMIT 短路 rows=30万→10 / 二级索引天生覆盖 (name,id) / ASC+DESC 混排翻车 rows=299380 / key_len 83=82+1 MariaDB 偏差实锤 / varchar 字典序彩蛋 "1"<"10"<"100"）
-- [x] SQL 优化（四）— group by 优化（Using temporary 消失条件 / 低区分度索引在 group by 场景照样香 / range 打散分组序：联合索引救覆盖不救分组 / 等值 vs 范围失败机制对照 / key_len 系统性 +1 再实锤）
-- [x] SQL 优化（五）— 大分页优化（LIMIT 真扫不跳读 / 延迟关联薄表只快 3% 的真相：聚簇索引已覆盖一切 / 游标分页快 100 倍 rows=剩余区间 / 三方案选型速查）
-- [x] SQL 优化（六）— join 优化（BNL 现身 12.76s：驱动行数×被驱动行数平方级代价 / 加索引 219 倍救赎全系列最大加速比 / const 塌缩消解驱动顺序 / STRAIGHT_JOIN 被 const 绑架 / eq_ref 终于现身 / join 三原则）
-- [x] SQL 优化（七）— count 优化（四种写法同一计划：*、1、id 全走最窄索引树 idx_dept_id / COUNT(字段) NULL 语义实锤 200000 vs 195000 分毫不差 / salary 强制 ALL 连 Using where 都没有 / SHOW TABLE STATUS Rows 估算差 359 行 / 带条件 count 借索引 0.7ms 快 60 倍）
-- [x] SQL 优化（八）— update 优化（行锁实证：异行互不干扰 / 同行卡 50s 报 ERROR 1205 / autocommit=1 翻车两次 → 锁实验三查铁律 / 无索引名义锁 200578 行但非匹配行当场释放、证伪"行锁升级表锁" / 匹配行 id=5 卡 11.786s 定案 / 建索引后真锁 3 行 4 structs vs 579 structs / 未提交事务 MDL 阻塞 CREATE INDEX 实锤）
-- [x] 锁（一）— 表级锁全景（FTWRL 卡写放读、MariaDB 指纹 `Waiting for backup lock` / lock_wait_timeout=86400 vs 行锁 50s / MDL 三会话雪崩：未提交事务+DDL 卡死全表读写、C 的结果带 age 列实锤 FIFO 防饿死 / 意向锁实证：2 lock structs=IX+行锁、异行秒过、LOCK TABLES 卡 23.76s）
-- [x] 锁（二）— 行锁三兄弟（INNODB_LOCKS 明文指纹：记录锁 `X`、间隙锁 `X,GAP` 锚右边界 / 查空值 id=8 封缝 INSERT 卡 50s 报 1205 / 缝外 id=17 秒过边界实证 / 临键锁 BETWEEN 扫描停止点 15 连记录锁死 38.8s——比 MySQL 8 更宽的 MariaDB 差异 / RC 下间隙锁消失同 SQL 秒过 / 等值命中退化纯记录锁实锤）
-- [x] 锁（三）— 死锁（间隙锁死锁：双方 FOR UPDATE 同缝都秒过=兼容实锤，A 的 INSERT 10.8s"假卡"揭示插入意向锁先等、时间线反转 / 交叉更新死锁秒炸 1213 / 尸检报告解剖：`locks gap before rec` vs `locks rec but not gap`、hex 物理记录锚点 0x0f=15、CONFLICTING WITH 双 trx 同缝明文 / 1213 vs 1205 分界闭环 / 后闭合环路者死的判决规律 / print_all_deadlocks 生产必开）
-- [ ] 锁（四）— MVCC 原理与 ReadView 实验
+  - [x] SQL 优化（一）— insert 优化（并入性能分析：批量插入三连对比）
+  - [x] SQL 优化（二）— 主键优化（页分裂实证：30万行顺序 vs 乱序，空间 40.2B→82.4B/行膨胀 2.05 倍、单行写入慢 1.8 倍 / 生日悖论命中 63%≈1-1/e / INSERT IGNORE 救场 / 未提交事务翻车 COMMIT 补救 / 主键选型表）
+  - [x] SQL 优化（三）— order by 优化（ALL+filesort 基线 vs index 排序 / LIMIT 短路 rows=30万→10 / 二级索引天生覆盖 (name,id) / ASC+DESC 混排翻车 rows=299380 / key_len 83=82+1 MariaDB 偏差实锤 / varchar 字典序彩蛋 "1"<"10"<"100"）
+  - [x] SQL 优化（四）— group by 优化（Using temporary 消失条件 / 低区分度索引在 group by 场景照样香 / range 打散分组序：联合索引救覆盖不救分组 / 等值 vs 范围失败机制对照 / key_len 系统性 +1 再实锤）
+  - [x] SQL 优化（五）— 大分页优化（LIMIT 真扫不跳读 / 延迟关联薄表只快 3% 的真相：聚簇索引已覆盖一切 / 游标分页快 100 倍 rows=剩余区间 / 三方案选型速查）
+  - [x] SQL 优化（六）— join 优化（BNL 现身 12.76s：驱动行数×被驱动行数平方级代价 / 加索引 219 倍救赎全系列最大加速比 / const 塌缩消解驱动顺序 / STRAIGHT_JOIN 被 const 绑架 / eq_ref 终于现身 / join 三原则）
+  - [x] SQL 优化（七）— count 优化（四种写法同一计划：*、1、id 全走最窄索引树 idx_dept_id / COUNT(字段) NULL 语义实锤 200000 vs 195000 分毫不差 / salary 强制 ALL 连 Using where 都没有 / SHOW TABLE STATUS Rows 估算差 359 行 / 带条件 count 借索引 0.7ms 快 60 倍）
+  - [x] SQL 优化（八）— update 优化（行锁实证：异行互不干扰 / 同行卡 50s 报 ERROR 1205 / autocommit=1 翻车两次 → 锁实验三查铁律 / 无索引名义锁 200578 行但非匹配行当场释放、证伪"行锁升级表锁" / 匹配行 id=5 卡 11.786s 定案 / 建索引后真锁 3 行 4 structs vs 579 structs / 未提交事务 MDL 阻塞 CREATE INDEX 实锤）
+- [x] 锁
+  - [x] 锁（一）— 表级锁全景（FTWRL 卡写放读、MariaDB 指纹 `Waiting for backup lock` / lock_wait_timeout=86400 vs 行锁 50s / MDL 三会话雪崩：未提交事务+DDL 卡死全表读写、C 的结果带 age 列实锤 FIFO 防饿死 / 意向锁实证：2 lock structs=IX+行锁、异行秒过、LOCK TABLES 卡 23.76s）
+  - [x] 锁（二）— 行锁三兄弟（INNODB_LOCKS 明文指纹：记录锁 `X`、间隙锁 `X,GAP` 锚右边界 / 查空值 id=8 封缝 INSERT 卡 50s 报 1205 / 缝外 id=17 秒过边界实证 / 临键锁 BETWEEN 扫描停止点 15 连记录锁死 38.8s——比 MySQL 8 更宽的 MariaDB 差异 / RC 下间隙锁消失同 SQL 秒过 / 等值命中退化纯记录锁实锤）
+  - [x] 锁（三）— 死锁（间隙锁死锁：双方 FOR UPDATE 同缝都秒过=兼容实锤，A 的 INSERT 10.8s"假卡"揭示插入意向锁先等、时间线反转 / 交叉更新死锁秒炸 1213 / 尸检报告解剖：`locks gap before rec` vs `locks rec but not gap`、hex 物理记录锚点 0x0f=15、CONFLICTING WITH 双 trx 同缝明文 / 1213 vs 1205 分界闭环 / 后闭合环路者死的判决规律 / print_all_deadlocks 生产必开）
+  - [x] 锁（四）— MVCC 原理与幻读实验（innodb_snapshot_isolation ON/OFF 对照：ON 下 FOR UPDATE 推进 ReadView 边界致复读见幻影 ③=6、OFF 下快照严格不可变 ③=5 / 三连读判决法 / STATUS `sees < 1100842` 边界纹丝不动的铁证 / 前四轮时序翻车复盘：观察者建快照必须全局第一动作）
 - [ ] 视图 / 触发器 / 存储过程
 - [ ] InnoDB 日志
 
@@ -88,10 +90,12 @@
 25. [锁笔记（一）：表级锁全景——全局锁、MDL 雪崩与意向锁](./05-进阶篇-优化与锁/)
 26. [锁笔记（二）：行锁三兄弟——记录锁、间隙锁与临键锁](./05-进阶篇-优化与锁/)
 27. [锁笔记（三）：死锁——两种剧本、尸检报告解剖与时间线反转](./05-进阶篇-优化与锁/)
-28. [事务隔离级别实验报告](./07-体系结构与存储引擎/)
-29. [MySQL 体系结构](./07-体系结构与存储引擎/)
-30. [存储引擎对比与选择](./07-体系结构与存储引擎/)
-31. [MariaDB 远程开发环境搭建](./00-环境搭建/)
+28. [锁笔记（四）：幻读——MVCC 快照与 innodb_snapshot_isolation 实验：ON 下 FOR UPDATE 推进 ReadView 边界破坏 RR、OFF 下快照严格不可变](./05-进阶篇-优化与锁/)
+29. [锁实验手册：幻读——全流程可复现命令、三连读判决法与四轮时序翻车复盘](./05-进阶篇-优化与锁/)
+30. [事务隔离级别实验报告](./07-体系结构与存储引擎/)
+31. [MySQL 体系结构](./07-体系结构与存储引擎/)
+32. [存储引擎对比与选择](./07-体系结构与存储引擎/)
+33. [MariaDB 远程开发环境搭建](./00-环境搭建/)
 
 ## 🧪 实验环境
 
